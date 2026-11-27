@@ -1,16 +1,24 @@
 <?php
  
-namespace Database\Seeders;
-use Illuminate\Database\Seeder;
+namespace App\Http\Middleware;
  
-class DatabaseSeeder extends Seeder
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+ 
+class RoleMiddleware
 {
-    public function run(): void
+    /**
+     * Meloloskan request hanya jika role pengguna sama dengan
+     * role yang ditulis pada route, misalnya middleware('role:admin').
+     */
+    public function handle(Request $request, Closure $next, string $role): Response
     {
-        // Urutan penting: kategori harus ada sebelum buku
-        $this->call([
-            KategoriSeeder::class,
-            BukuSeeder::class,
-        ]);
+        if ($request->user()->role !== $role) {
+            abort(403, 'Halaman ini khusus untuk ' . $role . '.');
+        }
+ 
+        return $next($request);
     }
 }
+
